@@ -16,7 +16,7 @@ export default function LacakPage() {
     e.preventDefault();
     const cleaned = orderInput.trim().toUpperCase();
     if (!cleaned) return;
-    router.push(`/pesanan/${encodeURIComponent(cleaned)}`);
+    router.push(`/pesanan?id=${encodeURIComponent(cleaned)}`);
   };
 
   return (
@@ -69,7 +69,7 @@ export default function LacakPage() {
           {orders.map((order) => (
             <Link
               key={order.id}
-              href={`/pesanan/${order.id}`}
+              href={`/pesanan?id=${encodeURIComponent(order.id)}`}
               className="group flex flex-col justify-between gap-4 border border-mist bg-surface p-5 transition-colors hover:border-ink sm:flex-row sm:items-center"
             >
               <div className="flex items-start gap-4">

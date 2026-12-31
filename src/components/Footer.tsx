@@ -83,7 +83,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/pesanan/YLK-2026-002" className="hover:text-yolk">
+                <Link href="/pesanan?id=YLK-2026-002" className="hover:text-yolk">
                   Demo Review Desain
                 </Link>
               </li>

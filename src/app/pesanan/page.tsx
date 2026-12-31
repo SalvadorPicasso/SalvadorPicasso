@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -46,180 +46,125 @@ function getStageIndex(order: Order): number {
   return idx === -1 ? 0 : idx;
 }
 
-export default function OrderDetailPage() {
-  const params = useParams<{ orderId: string }>();
-  const orderId = decodeURIComponent(params.orderId || "");
+function OrderDetailContent() {
+  const searchParams = useSearchParams();
+  const orderId = (searchParams.get("id") || "").trim();
   const { findOrder, upsertOrderLocal, showToast } = useYolkStore();
 
-  const [order, setOrder] = useState<Order | undefined>(() => findOrder(orderId));
-  const [loading, setLoading] = useState(!order);
+  const [order, setOrder] = useState<Order | undefined>(() =>
+    orderId ? findOrder(orderId) : undefined
+  );
   const [mockupSide, setMockupSide] = useState<"front" | "back">("front");
   const [showRevisionForm, setShowRevisionForm] = useState(false);
   const [revisionComment, setRevisionComment] = useState("");
   const [busyAction, setBusyAction] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    const fetchFresh = async () => {
-      try {
-        const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { order: Order };
-          if (active) {
-            setOrder(data.order);
-            upsertOrderLocal(data.order);
-          }
-        } else {
-          const local = findOrder(orderId);
-          if (active) setOrder(local);
-        }
-      } catch {
-        const local = findOrder(orderId);
-        if (active) setOrder(local);
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    fetchFresh();
-    return () => {
-      active = false;
-    };
-  }, [orderId, findOrder, upsertOrderLocal]);
+    if (!orderId) {
+      setOrder(undefined);
+      return;
+    }
+    setOrder(findOrder(orderId));
+  }, [orderId, findOrder]);
 
   const handleOrderUpdated = (updated: Order) => {
     setOrder(updated);
     upsertOrderLocal(updated);
   };
 
-  const handleApproveDesign = async () => {
+  const handleApproveDesign = () => {
     if (!order) return;
     setBusyAction(true);
-    try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "approve_design" }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { order: Order };
-        handleOrderUpdated(data.order);
-      } else {
-        throw new Error("fallback");
-      }
-    } catch {
-      const now = new Date().toISOString();
-      handleOrderUpdated({
-        ...order,
-        status: "Menunggu Pembayaran",
-        updatedAt: now,
-        timeline: [
-          ...order.timeline,
-          {
-            status: "Disetujui",
-            timestamp: now,
-            note: "Desain disetujui pembeli.",
-          },
-          {
-            status: "Menunggu Pembayaran",
-            timestamp: now,
-            note: "Lanjutkan pembayaran DP 50% atau lunas.",
-          },
-        ],
-      });
-    } finally {
-      setBusyAction(false);
-      showToast("Desain disetujui!", "Silakan selesaikan pembayaran untuk memulai produksi.");
-    }
+    const now = new Date().toISOString();
+    handleOrderUpdated({
+      ...order,
+      status: "Menunggu Pembayaran",
+      updatedAt: now,
+      timeline: [
+        ...order.timeline,
+        {
+          status: "Disetujui",
+          timestamp: now,
+          note: "Desain disetujui pembeli. Siap melanjutkan ke pembayaran.",
+        },
+        {
+          status: "Menunggu Pembayaran",
+          timestamp: now,
+          note: "Silakan pilih skema DP 50% atau Lunas melalui QRIS / Virtual Account.",
+        },
+      ],
+    });
+    setBusyAction(false);
+    showToast("Desain disetujui!", "Silakan selesaikan pembayaran untuk memulai produksi.");
   };
 
-  const handleRequestRevision = async (e: React.FormEvent) => {
+  const handleRequestRevision = (e: React.FormEvent) => {
     e.preventDefault();
     if (!order || !order.customSpec || !revisionComment.trim()) return;
     setBusyAction(true);
-    try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "request_revision",
-          comment: revisionComment.trim(),
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { order: Order };
-        handleOrderUpdated(data.order);
-      } else {
-        throw new Error("fallback");
-      }
-    } catch {
-      const now = new Date().toISOString();
-      const nextRound = order.customSpec.revisionCount + 1;
-      const isPaidExtra = nextRound > order.customSpec.maxFreeRevisions;
-      const added = isPaidExtra ? EXTRA_REVISION_FEE : 0;
-      const nextTotal = order.total + added;
-      handleOrderUpdated({
-        ...order,
-        status: "Revisi",
-        updatedAt: now,
-        revisionFee: order.revisionFee + added,
-        total: nextTotal,
-        payment: {
-          ...order.payment,
-          totalAmount: nextTotal,
-          dpAmount: Math.round(nextTotal * 0.5),
-          remainingAmount: nextTotal - order.payment.paidAmount,
-        },
-        customSpec: {
-          ...order.customSpec,
-          revisionCount: nextRound,
-          revisionNotes: [
-            ...order.customSpec.revisionNotes,
-            {
-              id: `rev-${Date.now()}`,
-              round: nextRound,
-              comment: revisionComment.trim(),
-              createdAt: now,
-              author: "buyer",
-              isPaidExtra,
-            },
-          ],
-        },
-        timeline: [
-          ...order.timeline,
+    const now = new Date().toISOString();
+    const nextRound = order.customSpec.revisionCount + 1;
+    const isPaidExtra = nextRound > order.customSpec.maxFreeRevisions;
+    const added = isPaidExtra ? EXTRA_REVISION_FEE : 0;
+    const nextTotal = order.total + added;
+    handleOrderUpdated({
+      ...order,
+      status: "Revisi",
+      updatedAt: now,
+      revisionFee: order.revisionFee + added,
+      total: nextTotal,
+      payment: {
+        ...order.payment,
+        totalAmount: nextTotal,
+        dpAmount: Math.round(nextTotal * 0.5),
+        remainingAmount: nextTotal - order.payment.paidAmount,
+      },
+      customSpec: {
+        ...order.customSpec,
+        revisionCount: nextRound,
+        revisionNotes: [
+          ...order.customSpec.revisionNotes,
           {
-            status: "Revisi",
-            timestamp: now,
-            note: `Revisi #${nextRound}: "${revisionComment.trim()}"`,
+            id: `rev-${Date.now()}`,
+            round: nextRound,
+            comment: revisionComment.trim(),
+            createdAt: now,
+            author: "buyer",
+            isPaidExtra,
           },
         ],
-      });
-    } finally {
-      setBusyAction(false);
-      setRevisionComment("");
-      setShowRevisionForm(false);
-      showToast("Permintaan revisi terkirim", "Desainer Yolk akan segera memperbarui mockup.");
-    }
+      },
+      timeline: [
+        ...order.timeline,
+        {
+          status: "Revisi",
+          timestamp: now,
+          note: `Pembeli meminta revisi #${nextRound}${
+            isPaidExtra ? " (biaya tambahan Rp35.000)" : " (gratis)"
+          }: "${revisionComment.trim()}"`,
+        },
+      ],
+    });
+    setBusyAction(false);
+    setRevisionComment("");
+    setShowRevisionForm(false);
+    showToast("Permintaan revisi terkirim", "Desainer Yolk akan segera memperbarui mockup.");
   };
 
-  if (loading) {
-    return (
-      <div className="mx-auto flex max-w-4xl items-center justify-center py-28 text-sm text-slate">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Memuat detail pesanan...
-      </div>
-    );
-  }
-
-  if (!order) {
+  if (!orderId || !order) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-24 text-center">
         <h1 className="font-display text-3xl font-bold text-ink">
-          Pesanan &ldquo;{orderId}&rdquo; tidak ditemukan
+          {orderId
+            ? `Pesanan "${orderId}" tidak ditemukan`
+            : "Pilih atau cari Order ID"}
         </h1>
         <p className="mt-2 text-sm text-slate">
           Periksa kembali penulisan Order ID kamu atau coba tiket demo seperti{" "}
-          <Link href="/pesanan/YLK-2026-002" className="font-semibold text-ink underline">
+          <Link
+            href="/pesanan?id=YLK-2026-002"
+            className="font-semibold text-ink underline"
+          >
             YLK-2026-002
           </Link>
           .
@@ -303,7 +248,8 @@ export default function OrderDetailPage() {
       <div className="mt-6 border border-mist bg-surface p-5 sm:p-6">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
           {stages.map((stage, i) => {
-            const done = i < activeStageIdx || (i === activeStageIdx && order.status === "Selesai");
+            const done =
+              i < activeStageIdx || (i === activeStageIdx && order.status === "Selesai");
             const current = i === activeStageIdx && order.status !== "Selesai";
             return (
               <div key={stage} className="flex items-start gap-2.5">
@@ -336,7 +282,6 @@ export default function OrderDetailPage() {
       {/* Main Content Split */}
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
-          {/* DESIGN APPROVAL CARD (Custom Orders) */}
           {order.type === "custom" && order.customSpec && (
             <section className="border border-mist bg-surface p-6 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mist pb-4">
@@ -391,7 +336,6 @@ export default function OrderDetailPage() {
                     />
                   </div>
 
-                  {/* Buyer Approval Actions */}
                   {order.status === "Review Desain" && (
                     <div className="mt-5 space-y-4">
                       <div className="flex flex-col gap-3 sm:flex-row">
@@ -463,7 +407,6 @@ export default function OrderDetailPage() {
                 </div>
               )}
 
-              {/* Revision History */}
               {order.customSpec.revisionNotes.length > 0 && (
                 <div className="mt-6 border-t border-mist pt-4">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate">
@@ -491,12 +434,10 @@ export default function OrderDetailPage() {
             </section>
           )}
 
-          {/* PAYMENT PANEL */}
           {canPay && (
             <PaymentPanel order={order} onOrderUpdated={handleOrderUpdated} />
           )}
 
-          {/* Order Items / Specs */}
           <section className="border border-mist bg-surface p-6 sm:p-8">
             <h2 className="font-display text-xl font-bold text-ink">
               Detail Pesanan
@@ -632,9 +573,7 @@ export default function OrderDetailPage() {
           </section>
         </div>
 
-        {/* Right Column: Shipping & Timeline */}
         <div className="space-y-6 lg:col-span-5">
-          {/* Price Breakdown */}
           <div className="border border-mist bg-surface p-6">
             <h3 className="font-display text-lg font-bold text-ink">Rincian Biaya</h3>
             <dl className="mt-4 space-y-2 text-sm">
@@ -671,7 +610,6 @@ export default function OrderDetailPage() {
             </dl>
           </div>
 
-          {/* Shipping */}
           <div className="border border-mist bg-surface p-6">
             <div className="flex items-center gap-2">
               <Truck className="h-4 w-4 text-ink" />
@@ -693,7 +631,6 @@ export default function OrderDetailPage() {
             </div>
           </div>
 
-          {/* Live Timeline */}
           <div className="border border-mist bg-surface p-6">
             <h3 className="font-display text-lg font-bold text-ink">Riwayat Status</h3>
             <ol className="mt-4 space-y-4 border-l-2 border-mist pl-4">
@@ -716,5 +653,19 @@ export default function OrderDetailPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PesananPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto flex max-w-4xl items-center justify-center py-28 text-sm text-slate">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Memuat detail pesanan...
+        </div>
+      }
+    >
+      <OrderDetailContent />
+    </Suspense>
   );
 }

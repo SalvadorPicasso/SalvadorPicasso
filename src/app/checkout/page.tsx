@@ -103,25 +103,10 @@ export default function CheckoutPage() {
       ],
     };
 
-    try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newOrder),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { order: Order };
-        upsertOrderLocal(data.order);
-      } else {
-        upsertOrderLocal(newOrder);
-      }
-    } catch {
-      upsertOrderLocal(newOrder);
-    }
-
+    upsertOrderLocal(newOrder);
     clearCart();
     showToast("Pesanan dibuat!", `Lanjutkan pembayaran untuk ${orderId}`);
-    router.push(`/pesanan/${orderId}`);
+    router.push(`/pesanan?id=${encodeURIComponent(orderId)}`);
   };
 
   return (

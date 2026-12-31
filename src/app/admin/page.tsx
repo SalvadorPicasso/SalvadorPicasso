@@ -13,23 +13,23 @@ import {
   Upload,
 } from "lucide-react";
 import { useYolkStore } from "@/components/YolkStoreProvider";
-import { formatDateID, formatIDR, STATUS_BADGE_STYLES } from "@/lib/format";
+import { assetPath, formatDateID, formatIDR, STATUS_BADGE_STYLES } from "@/lib/format";
 import { Order, OrderStatus } from "@/types/yolk";
 
 const PRESET_MOCKUPS = [
-  { label: "Nocturne Futsal (Hitam)", url: "/images/jersey-futsal-black.jpg" },
-  { label: "Architect Football (Putih)", url: "/images/jersey-football-white.jpg" },
-  { label: "Signal Basket (Amber)", url: "/images/jersey-basket-amber.jpg" },
-  { label: "Vector Esport (Slate)", url: "/images/jersey-esport-slate.jpg" },
-  { label: "Back On-Model (09)", url: "/images/jersey-onmodel-back.jpg" },
+  { label: "Nocturne Futsal (Hitam)", url: assetPath("/images/jersey-futsal-black.jpg") },
+  { label: "Architect Football (Putih)", url: assetPath("/images/jersey-football-white.jpg") },
+  { label: "Signal Basket (Amber)", url: assetPath("/images/jersey-basket-amber.jpg") },
+  { label: "Vector Esport (Slate)", url: assetPath("/images/jersey-esport-slate.jpg") },
+  { label: "Back On-Model (09)", url: assetPath("/images/jersey-onmodel-back.jpg") },
 ];
 
 export default function AdminDashboardPage() {
   const { orders, refreshOrders, upsertOrderLocal, showToast } = useYolkStore();
   const [filter, setFilter] = useState<"all" | "design" | "review" | "production">("all");
   const [selectedId, setSelectedId] = useState<string>(orders[0]?.id || "");
-  const [mockupFront, setMockupFront] = useState("/images/jersey-futsal-black.jpg");
-  const [mockupBack, setMockupBack] = useState("/images/jersey-onmodel-back.jpg");
+  const [mockupFront, setMockupFront] = useState(assetPath("/images/jersey-futsal-black.jpg"));
+  const [mockupBack, setMockupBack] = useState(assetPath("/images/jersey-onmodel-back.jpg"));
   const [trackingInput, setTrackingInput] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -95,98 +95,58 @@ export default function AdminDashboardPage() {
   };
 
   const handleUploadMockup = async () => {
-    if (!selectedOrder) return;
+    if (!selectedOrder || !selectedOrder.customSpec) return;
     setBusy(true);
-    try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(selectedOrder.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "upload_mockup",
-          mockupFrontUrl: mockupFront,
-          mockupBackUrl: mockupBack,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { order: Order };
-        upsertOrderLocal(data.order);
-      } else {
-        throw new Error("fallback");
-      }
-    } catch {
-      if (selectedOrder.customSpec) {
-        const now = new Date().toISOString();
-        upsertOrderLocal({
-          ...selectedOrder,
+    const now = new Date().toISOString();
+    upsertOrderLocal({
+      ...selectedOrder,
+      status: "Review Desain",
+      updatedAt: now,
+      customSpec: {
+        ...selectedOrder.customSpec,
+        mockupFrontUrl: mockupFront,
+        mockupBackUrl: mockupBack,
+        mockupUpdatedAt: now,
+      },
+      timeline: [
+        ...selectedOrder.timeline,
+        {
           status: "Review Desain",
-          updatedAt: now,
-          customSpec: {
-            ...selectedOrder.customSpec,
-            mockupFrontUrl: mockupFront,
-            mockupBackUrl: mockupBack,
-            mockupUpdatedAt: now,
-          },
-          timeline: [
-            ...selectedOrder.timeline,
-            {
-              status: "Review Desain",
-              timestamp: now,
-              note: "Desainer Yolk mengunggah mockup depan & belakang terbaru.",
-            },
-          ],
-        });
-      }
-    } finally {
-      setBusy(false);
-      showToast(
-        "Mockup terkirim ke pembeli",
-        `Status ${selectedOrder.id} berubah menjadi Review Desain.`
-      );
-    }
+          timestamp: now,
+          note: "Desainer Yolk mengunggah mockup depan & belakang terbaru.",
+        },
+      ],
+    });
+    setBusy(false);
+    showToast(
+      "Mockup terkirim ke pembeli",
+      `Status ${selectedOrder.id} berubah menjadi Review Desain.`
+    );
   };
 
   const handleUpdateStatus = async (status: OrderStatus) => {
     if (!selectedOrder) return;
     setBusy(true);
     const tracking = trackingInput.trim() || selectedOrder.trackingNumber;
-    try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(selectedOrder.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "update_status",
+    const now = new Date().toISOString();
+    upsertOrderLocal({
+      ...selectedOrder,
+      status,
+      trackingNumber: tracking,
+      updatedAt: now,
+      timeline: [
+        ...selectedOrder.timeline,
+        {
           status,
-          trackingNumber: tracking,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { order: Order };
-        upsertOrderLocal(data.order);
-      } else {
-        throw new Error("fallback");
-      }
-    } catch {
-      const now = new Date().toISOString();
-      upsertOrderLocal({
-        ...selectedOrder,
-        status,
-        trackingNumber: tracking,
-        updatedAt: now,
-        timeline: [
-          ...selectedOrder.timeline,
-          {
-            status,
-            timestamp: now,
-            note: tracking
-              ? `Status diperbarui ke ${status} (Resi: ${tracking}).`
-              : `Status diperbarui menjadi ${status}.`,
-          },
-        ],
-      });
-    } finally {
-      setBusy(false);
-      showToast("Status diperbarui", `${selectedOrder.id} → ${status}`);
-    }
+          timestamp: now,
+          note: tracking
+            ? `Status diperbarui ke ${status} (Resi: ${tracking}).`
+            : `Status diperbarui menjadi ${status}.`,
+        },
+      ],
+    });
+    setBusy(false);
+    showToast("Status diperbarui", `${selectedOrder.id} → ${status}`);
   };
 
   return (
@@ -334,7 +294,7 @@ export default function AdminDashboardPage() {
                   </p>
                 </div>
                 <Link
-                  href={`/pesanan/${selectedOrder.id}`}
+                  href={`/pesanan?id=${encodeURIComponent(selectedOrder.id)}`}
                   className="inline-flex items-center gap-1.5 rounded-editorial border border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-ink hover:text-white"
                 >
                   Halaman Pembeli <ExternalLink className="h-3.5 w-3.5" />

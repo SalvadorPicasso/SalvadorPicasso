@@ -107,59 +107,55 @@ export function PaymentPanel({
 
   const handleSimulateWebhook = async () => {
     setProcessing(true);
-    try {
-      const res = await fetch("/api/payments/webhook", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: order.id,
-          method,
-          scheme: isCustom ? scheme : "full",
-          paymentKind,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { order: Order };
-        onOrderUpdated(data.order);
-      } else {
-        throw new Error("API fallback");
-      }
-    } catch {
-      // Client-side fallback if serverless fs unavailable
-      const now = new Date().toISOString();
-      const ref = `WH-${method.toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`;
-      const dpAmount = Math.round(order.total * 0.5);
-      const isDp = paymentKind === "dp";
-      const updated: Order = {
-        ...order,
-        status: paymentKind === "settlement" ? "Pengiriman" : "Produksi",
-        updatedAt: now,
-        payment: {
-          ...order.payment,
-          scheme,
-          method,
-          status: isDp ? "dp_paid" : "paid",
-          dpAmount,
-          paidAmount: isDp ? dpAmount : order.total,
-          remainingAmount: isDp ? order.total - dpAmount : 0,
-          vaNumber: method === "qris" ? undefined : vaNumber,
-          referenceId: ref,
-          dpPaidAt: isDp ? now : order.payment.dpPaidAt,
-          paidAt: isDp ? order.payment.paidAt : now,
+    await new Promise((resolve) => setTimeout(resolve, 650));
+
+    const now = new Date().toISOString();
+    const ref = `WH-${method.toUpperCase().replace("_", "")}-${Math.floor(
+      100000 + Math.random() * 900000
+    )}`;
+    const dpAmount = Math.round(order.total * 0.5);
+    const isDp = paymentKind === "dp";
+    const nextOrderStatus =
+      paymentKind === "settlement"
+        ? order.status === "Produksi"
+          ? "Pengiriman"
+          : order.status
+        : "Produksi";
+    const methodLabel = PAYMENT_METHOD_LABELS[method]?.short ?? method;
+
+    const updated: Order = {
+      ...order,
+      status: nextOrderStatus,
+      updatedAt: now,
+      payment: {
+        ...order.payment,
+        scheme: isCustom ? scheme : "full",
+        method,
+        status: isDp ? "dp_paid" : "paid",
+        dpAmount,
+        paidAmount: isDp ? dpAmount : order.total,
+        remainingAmount: isDp ? order.total - dpAmount : 0,
+        vaNumber: method === "qris" ? undefined : vaNumber,
+        referenceId: ref,
+        dpPaidAt: isDp ? now : order.payment.dpPaidAt,
+        paidAt: isDp ? order.payment.paidAt : now,
+      },
+      timeline: [
+        ...order.timeline,
+        {
+          status: nextOrderStatus,
+          timestamp: now,
+          note: isDp
+            ? `Webhook ${methodLabel} (${ref}): DP 50% terverifikasi otomatis. Pesanan masuk antrean Produksi.`
+            : paymentKind === "settlement"
+            ? `Webhook ${methodLabel} (${ref}): Pelunasan 50% diterima. Pesanan siap dikirim.`
+            : `Webhook ${methodLabel} (${ref}): Pembayaran lunas terverifikasi otomatis. Pesanan masuk tahap Produksi.`,
         },
-        timeline: [
-          ...order.timeline,
-          {
-            status: paymentKind === "settlement" ? "Pengiriman" : "Produksi",
-            timestamp: now,
-            note: `Pembayaran ${PAYMENT_METHOD_LABELS[method].short} (${ref}) terverifikasi.`,
-          },
-        ],
-      };
-      onOrderUpdated(updated);
-    } finally {
-      setProcessing(false);
-    }
+      ],
+    };
+
+    onOrderUpdated(updated);
+    setProcessing(false);
   };
 
   if (isPaid) {

@@ -1,5 +1,22 @@
 import { OrderStatus, PaymentMethod } from "@/types/yolk";
 
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+export function assetPath(src: string): string {
+  if (!src) return src;
+  if (
+    src.startsWith("data:") ||
+    src.startsWith("http://") ||
+    src.startsWith("https://")
+  ) {
+    return src;
+  }
+  if (BASE_PATH && src.startsWith("/") && !src.startsWith(`${BASE_PATH}/`)) {
+    return `${BASE_PATH}${src}`;
+  }
+  return src;
+}
+
 export function formatIDR(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",

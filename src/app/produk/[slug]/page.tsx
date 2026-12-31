@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 import { PRODUCTS } from "@/data/catalog";
 
+export function generateStaticParams() {
+  return PRODUCTS.map((product) => ({
+    slug: product.slug,
+  }));
+}
+
 export default async function ProductDetailPage({
   params,
 }: {

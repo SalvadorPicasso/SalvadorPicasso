@@ -27,6 +27,7 @@ import {
   SPORT_CATEGORIES,
 } from "@/data/catalog";
 import {
+  assetPath,
   formatIDR,
   generateOrderId,
   getBulkDiscountRate,
@@ -149,7 +150,7 @@ function CustomOrderContent() {
         name: "contoh-sketsa-yolk.jpg",
         type: "image/jpeg",
         size: 658637,
-        dataUrl: "/images/custom-studio.jpg",
+        dataUrl: assetPath("/images/custom-studio.jpg"),
       },
     ]);
   };
@@ -252,24 +253,9 @@ function CustomOrderContent() {
       ],
     };
 
-    try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newOrder),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { order: Order };
-        upsertOrderLocal(data.order);
-      } else {
-        upsertOrderLocal(newOrder);
-      }
-    } catch {
-      upsertOrderLocal(newOrder);
-    }
-
+    upsertOrderLocal(newOrder);
     showToast("Request Desain Terkirim!", `Order ID: ${orderId}`);
-    router.push(`/pesanan/${orderId}`);
+    router.push(`/pesanan?id=${encodeURIComponent(orderId)}`);
   };
 
   return (
@@ -892,7 +878,7 @@ function CustomOrderContent() {
 
             <p className="mt-3 text-center text-[11px] text-slate">
               Ingin lihat contoh alur review?{" "}
-              <Link href="/pesanan/YLK-2026-002" className="font-semibold text-ink underline">
+              <Link href="/pesanan?id=YLK-2026-002" className="font-semibold text-ink underline">
                 Buka YLK-2026-002
               </Link>
             </p>

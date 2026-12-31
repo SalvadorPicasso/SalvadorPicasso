@@ -12,30 +12,31 @@ import {
 } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { FABRICS, PRODUCTS } from "@/data/catalog";
+import { assetPath } from "@/lib/format";
 
 const COLLECTIONS = [
   {
     name: "Futsal",
     subtitle: "Tempo cepat, bobot ringan",
-    image: "/images/jersey-futsal-black.jpg",
+    image: assetPath("/images/jersey-futsal-black.jpg"),
     href: "/koleksi?kategori=Futsal",
   },
   {
     name: "Sepak Bola",
     subtitle: "Match kit 90 menit",
-    image: "/images/jersey-football-white.jpg",
+    image: assetPath("/images/jersey-football-white.jpg"),
     href: "/koleksi?kategori=Sepak+Bola",
   },
   {
     name: "Basket",
     subtitle: "Siluet court pro-league",
-    image: "/images/jersey-basket-amber.jpg",
+    image: assetPath("/images/jersey-basket-amber.jpg"),
     href: "/koleksi?kategori=Basket",
   },
   {
     name: "Esport",
     subtitle: "Tajam di depan kamera",
-    image: "/images/jersey-esport-slate.jpg",
+    image: assetPath("/images/jersey-esport-slate.jpg"),
     href: "/koleksi?kategori=Esport",
   },
 ];
@@ -75,7 +76,7 @@ export default function HomePage() {
       {/* HERO SECTION — Above the fold editorial */}
       <section className="relative min-h-[82vh] w-full overflow-hidden bg-ink">
         <img
-          src="/images/hero-banner.jpg"
+          src={assetPath("/images/hero-banner.jpg")}
           alt="Yolk Editorial Custom Jersey"
           className="absolute inset-0 h-full w-full object-cover object-right md:object-center"
         />
@@ -218,7 +219,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="relative min-h-[380px] lg:col-span-7 lg:min-h-[540px]">
             <img
-              src="/images/lookbook-team.jpg"
+              src={assetPath("/images/lookbook-team.jpg")}
               alt="Yolk Team Lookbook"
               loading="lazy"
               className="h-full w-full object-cover"
@@ -245,7 +246,7 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/pesanan/YLK-2026-002"
+                href="/pesanan?id=YLK-2026-002"
                 className="inline-flex items-center gap-2 rounded-editorial border border-zinc-600 px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white hover:border-white"
               >
                 Lihat Demo Review

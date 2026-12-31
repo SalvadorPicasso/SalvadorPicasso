@@ -9,11 +9,11 @@ import React, {
   useState,
 } from "react";
 import { INITIAL_ORDERS } from "@/data/catalog";
-import { getBulkDiscountRate } from "@/lib/format";
+import { assetPath, getBulkDiscountRate } from "@/lib/format";
 import { CartItem, Order } from "@/types/yolk";
 
-const CART_STORAGE_KEY = "yolk_cart_v1";
-const ORDERS_STORAGE_KEY = "yolk_orders_v1";
+const CART_STORAGE_KEY = "yolk_cart_v2";
+const ORDERS_STORAGE_KEY = "yolk_orders_v2";
 
 interface ToastMessage {
   id: string;
@@ -62,16 +62,17 @@ export function YolkStoreProvider({ children }: { children: React.ReactNode }) {
   const refreshOrders = useCallback(async () => {
     setIsLoadingOrders(true);
     try {
-      const res = await fetch("/api/orders", { cache: "no-store" });
-      if (res.ok) {
-        const data = (await res.json()) as { orders: Order[] };
-        if (Array.isArray(data.orders) && data.orders.length > 0) {
-          setOrders(data.orders);
-          localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(data.orders));
+      const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
+      if (savedOrders) {
+        const parsed = JSON.parse(savedOrders) as Order[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setOrders(parsed);
         }
+      } else {
+        setOrders(INITIAL_ORDERS);
       }
     } catch {
-      // keep local orders fallback
+      setOrders(INITIAL_ORDERS);
     } finally {
       setIsLoadingOrders(false);
     }
@@ -81,7 +82,13 @@ export function YolkStoreProvider({ children }: { children: React.ReactNode }) {
     try {
       const savedCart = localStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
-        setCart(JSON.parse(savedCart));
+        const parsedCart = JSON.parse(savedCart) as CartItem[];
+        setCart(
+          parsedCart.map((item) => ({
+            ...item,
+            image: assetPath(item.image),
+          }))
+        );
       }
       const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
       if (savedOrders) {
@@ -91,8 +98,7 @@ export function YolkStoreProvider({ children }: { children: React.ReactNode }) {
       // ignore storage errors
     }
     setHydrated(true);
-    refreshOrders();
-  }, [refreshOrders]);
+  }, []);
 
   useEffect(() => {
     if (!hydrated) return;

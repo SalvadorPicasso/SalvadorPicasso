@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/format";
 import {
   CollarType,
   CourierOption,
@@ -64,7 +65,7 @@ export const FABRICS: FabricInfo[] = [
     bestFor: "Futsal, Sepak Bola, Training",
     description:
       "Rajutan mikro-zigzag yang ringan, cepat melepas keringat, dan jatuh rapi di badan tanpa terasa kaku.",
-    image: "/images/fabric-milano.jpg",
+    image: assetPath("/images/fabric-milano.jpg"),
     surcharge: 0,
   },
   {
@@ -77,7 +78,7 @@ export const FABRICS: FabricInfo[] = [
     bestFor: "Sepak Bola Outdoor, Futsal",
     description:
       "Pola sarang lebah membuka sirkulasi udara lebih luas saat pertandingan intensitas tinggi di bawah matahari.",
-    image: "/images/fabric-brazil.jpg",
+    image: assetPath("/images/fabric-brazil.jpg"),
     surcharge: 15000,
   },
   {
@@ -90,7 +91,7 @@ export const FABRICS: FabricInfo[] = [
     bestFor: "Esport, Lifestyle, Komunitas",
     description:
       "Tekstur waffle halus yang terlihat mewah di kamera dan panggung turnamen, dengan struktur bahu lebih tegas.",
-    image: "/images/fabric-milano.jpg",
+    image: assetPath("/images/fabric-milano.jpg"),
     surcharge: 20000,
   },
   {
@@ -103,7 +104,7 @@ export const FABRICS: FabricInfo[] = [
     bestFor: "Basket, Lari, Turnamen Panas",
     description:
       "Material paling ringan di lini Yolk dengan pengeringan 2× lebih cepat dan potongan raglan ergonomis.",
-    image: "/images/fabric-brazil.jpg",
+    image: assetPath("/images/fabric-brazil.jpg"),
     surcharge: 25000,
   },
 ];
@@ -128,9 +129,9 @@ export const PRODUCTS: Product[] = [
     description:
       "Dirancang untuk tempo lapangan indoor yang cepat. Potongan athletic tapered dengan rajutan Dry-Fit Milano matte obsidian dan sentuhan piping Yolk Amber di kerah serta lengan.",
     images: {
-      front: "/images/jersey-futsal-black.jpg",
-      back: "/images/jersey-onmodel-back.jpg",
-      detail: "/images/fabric-milano.jpg",
+      front: assetPath("/images/jersey-futsal-black.jpg"),
+      back: assetPath("/images/jersey-onmodel-back.jpg"),
+      detail: assetPath("/images/fabric-milano.jpg"),
     },
     colors: ["#0A0A0A", "#F5B800"],
     sizes: ["S", "M", "L", "XL", "XXL", "3XL"],
@@ -153,9 +154,9 @@ export const PRODUCTS: Product[] = [
     description:
       "Terinspirasi estetika arsitektur brutalist dalam format match shirt. Kain Brazil Honeycomb berpori heksagonal menjaga suhu tubuh tetap stabil 90 menit penuh.",
     images: {
-      front: "/images/jersey-football-white.jpg",
-      back: "/images/jersey-onmodel-back.jpg",
-      detail: "/images/fabric-brazil.jpg",
+      front: assetPath("/images/jersey-football-white.jpg"),
+      back: assetPath("/images/jersey-onmodel-back.jpg"),
+      detail: assetPath("/images/fabric-brazil.jpg"),
     },
     colors: ["#F4F3EE", "#0A0A0A", "#F5B800"],
     sizes: ["S", "M", "L", "XL", "XXL"],
@@ -178,9 +179,9 @@ export const PRODUCTS: Product[] = [
     description:
       "Pernyataan visual di lapangan outdoor maupun indoor. Material AirMesh Pro ultra-ringan dipadukan panel samping charcoal kontras dan rib kerah tebal bergaya pro league.",
     images: {
-      front: "/images/jersey-basket-amber.jpg",
-      back: "/images/jersey-onmodel-back.jpg",
-      detail: "/images/fabric-brazil.jpg",
+      front: assetPath("/images/jersey-basket-amber.jpg"),
+      back: assetPath("/images/jersey-onmodel-back.jpg"),
+      detail: assetPath("/images/fabric-brazil.jpg"),
     },
     colors: ["#F5B800", "#1E1E1E"],
     sizes: ["S", "M", "L", "XL", "XXL", "3XL"],
@@ -203,9 +204,9 @@ export const PRODUCTS: Product[] = [
     description:
       "Dibuat khusus agar terlihat tajam di bawah sorot lampu panggung dan kamera broadcast. Kerah Shanghai minimalis dengan potongan bahu yang terstruktur.",
     images: {
-      front: "/images/jersey-esport-slate.jpg",
-      back: "/images/jersey-onmodel-back.jpg",
-      detail: "/images/fabric-milano.jpg",
+      front: assetPath("/images/jersey-esport-slate.jpg"),
+      back: assetPath("/images/jersey-onmodel-back.jpg"),
+      detail: assetPath("/images/fabric-milano.jpg"),
     },
     colors: ["#3B3E42", "#F4F3EE", "#F5B800"],
     sizes: ["S", "M", "L", "XL", "XXL"],
@@ -226,9 +227,9 @@ export const PRODUCTS: Product[] = [
     description:
       "Versi tandang serba bersih yang mudah dipadukan untuk tim maupun penggunaan kasual. Jahitan flatlock halus mencegah gesekan berlebih saat bermain.",
     images: {
-      front: "/images/jersey-futsal-ivory.jpg",
-      back: "/images/jersey-onmodel-back.jpg",
-      detail: "/images/fabric-brazil.jpg",
+      front: assetPath("/images/jersey-futsal-ivory.jpg"),
+      back: assetPath("/images/jersey-onmodel-back.jpg"),
+      detail: assetPath("/images/fabric-brazil.jpg"),
     },
     colors: ["#F4F3EE", "#0A0A0A", "#F5B800"],
     sizes: ["S", "M", "L", "XL", "XXL"],
@@ -249,9 +250,9 @@ export const PRODUCTS: Product[] = [
     description:
       "Basic esensial untuk sesi latihan rutin, lari, dan gym. Bobot seimbang, cepat kering, dan panel contour tonal yang tidak membosankan.",
     images: {
-      front: "/images/jersey-training-obsidian.jpg",
-      back: "/images/jersey-onmodel-back.jpg",
-      detail: "/images/fabric-milano.jpg",
+      front: assetPath("/images/jersey-training-obsidian.jpg"),
+      back: assetPath("/images/jersey-onmodel-back.jpg"),
+      detail: assetPath("/images/fabric-milano.jpg"),
     },
     colors: ["#171717", "#F5B800"],
     sizes: ["S", "M", "L", "XL", "XXL", "3XL"],
@@ -291,7 +292,7 @@ export const INITIAL_ORDERS: Order[] = [
           name: "sketsa-tim-kencana.jpg",
           type: "image/png",
           size: 428000,
-          dataUrl: "/images/custom-studio.jpg",
+          dataUrl: assetPath("/images/custom-studio.jpg"),
         },
       ],
       roster: [
@@ -365,7 +366,7 @@ export const INITIAL_ORDERS: Order[] = [
           name: "referensi-pinstripe.jpg",
           type: "image/png",
           size: 512000,
-          dataUrl: "/images/custom-studio.jpg",
+          dataUrl: assetPath("/images/custom-studio.jpg"),
         },
       ],
       roster: [
@@ -374,8 +375,8 @@ export const INITIAL_ORDERS: Order[] = [
         { id: "n3", playerName: "ALDI", number: "1", size: "XL" },
         { id: "n4", playerName: "FAJAR", number: "2", size: "L" },
       ],
-      mockupFrontUrl: "/images/jersey-football-white.jpg",
-      mockupBackUrl: "/images/jersey-onmodel-back.jpg",
+      mockupFrontUrl: assetPath("/images/jersey-football-white.jpg"),
+      mockupBackUrl: assetPath("/images/jersey-onmodel-back.jpg"),
       mockupUpdatedAt: "2026-12-30T11:00:00.000Z",
       revisionCount: 0,
       maxFreeRevisions: 2,
@@ -431,7 +432,7 @@ export const INITIAL_ORDERS: Order[] = [
         size: "L",
         quantity: 2,
         unitPrice: 165000,
-        image: "/images/jersey-futsal-black.jpg",
+        image: assetPath("/images/jersey-futsal-black.jpg"),
         fabric: "Dry-Fit Milano",
       },
     ],
