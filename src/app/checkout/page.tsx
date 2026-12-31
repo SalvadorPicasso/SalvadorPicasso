@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Loader2, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, ShoppingBag, Tag } from "lucide-react";
 import { useYolkStore } from "@/components/YolkStoreProvider";
 import { COURIER_OPTIONS } from "@/data/catalog";
 import { formatIDR, generateOrderId, getBulkDiscountRate } from "@/lib/format";
@@ -19,6 +19,8 @@ export default function CheckoutPage() {
     cartTotal,
     clearCart,
     upsertOrderLocal,
+    currentUser,
+    calculateOfferDiscount,
     showToast,
   } = useYolkStore();
 
@@ -28,15 +30,43 @@ export default function CheckoutPage() {
   const [city, setCity] = useState("Jakarta Selatan");
   const [address, setAddress] = useState("");
   const [courierId, setCourierId] = useState(COURIER_OPTIONS[1].id);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromoCode, setAppliedPromoCode] = useState("");
+  const [promoError, setPromoError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    setName((prev) => prev || currentUser.name);
+    setEmail((prev) => prev || currentUser.email);
+    setWhatsapp((prev) => prev || currentUser.whatsapp);
+  }, [currentUser]);
 
   const selectedCourier = useMemo(
     () => COURIER_OPTIONS.find((c) => c.id === courierId) || COURIER_OPTIONS[0],
     [courierId]
   );
 
-  const grandTotal = cartTotal + selectedCourier.price;
+  const promoResult = useMemo(() => {
+    if (!appliedPromoCode) return { valid: false, discount: 0 };
+    return calculateOfferDiscount(appliedPromoCode, cartTotal);
+  }, [appliedPromoCode, cartTotal, calculateOfferDiscount]);
+
+  const promoDiscount = promoResult.valid ? promoResult.discount : 0;
+  const grandTotal = Math.max(0, cartTotal - promoDiscount + selectedCourier.price);
   const discountRate = getBulkDiscountRate(cartCount);
+
+  const handleApplyPromo = () => {
+    const res = calculateOfferDiscount(promoInput, cartTotal);
+    if (!res.valid) {
+      setPromoError(res.error || "Kode promo tidak valid.");
+      setAppliedPromoCode("");
+      return;
+    }
+    setPromoError(null);
+    setAppliedPromoCode(promoInput.trim().toUpperCase());
+    showToast("Kode promo aktif!", `Potongan ${formatIDR(res.discount)} diterapkan.`);
+  };
 
   if (cart.length === 0) {
     return (
@@ -82,7 +112,9 @@ export default function CheckoutPage() {
       courier: selectedCourier,
       items: cart,
       subtotal: cartSubtotal,
-      discount: cartDiscount,
+      discount: cartDiscount + promoDiscount,
+      promoCode: appliedPromoCode || undefined,
+      promoDiscount: promoDiscount || undefined,
       shippingFee: selectedCourier.price,
       revisionFee: 0,
       total: grandTotal,
@@ -233,6 +265,37 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
+            {/* Promo Code Input */}
+            <div className="mt-4 border-t border-mist pt-4">
+              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                <Tag className="h-3.5 w-3.5" /> Kode Promo / Penawaran
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="Mis: YOLKWELCOME"
+                  className="flex-1 rounded-editorial border border-mist bg-canvas px-3 py-2 font-mono text-xs font-semibold uppercase text-ink focus:border-ink focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  className="rounded-editorial bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-yolk hover:text-ink"
+                >
+                  Pakai
+                </button>
+              </div>
+              {promoError && (
+                <p className="mt-1.5 text-[11px] font-semibold text-red-600">{promoError}</p>
+              )}
+              {appliedPromoCode && promoResult.valid && (
+                <p className="mt-1.5 text-[11px] font-semibold text-emerald-700">
+                  Kode {appliedPromoCode} aktif (−{formatIDR(promoDiscount)})
+                </p>
+              )}
+            </div>
+
             <dl className="mt-4 space-y-2 border-t border-mist pt-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-slate">Subtotal</dt>
@@ -242,6 +305,12 @@ export default function CheckoutPage() {
                 <div className="flex justify-between text-emerald-700">
                   <dt>Diskon Grosir ({Math.round(discountRate * 100)}%)</dt>
                   <dd className="tabular-nums">-{formatIDR(cartDiscount)}</dd>
+                </div>
+              )}
+              {promoDiscount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Promo ({appliedPromoCode})</dt>
+                  <dd className="tabular-nums">-{formatIDR(promoDiscount)}</dd>
                 </div>
               )}
               <div className="flex justify-between">

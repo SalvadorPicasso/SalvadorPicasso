@@ -182,10 +182,41 @@ export interface Order {
   customSpec?: CustomSpec;
   subtotal: number;
   discount: number;
+  promoCode?: string;
+  promoDiscount?: number;
   shippingFee: number;
   revisionFee: number;
   total: number;
   payment: OrderPayment;
   trackingNumber?: string;
   timeline: OrderTimelineEvent[];
+}
+
+export type MemberRole = "member" | "admin";
+export type MemberTier = "Starter" | "Team" | "Pro";
+
+export interface Member {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  whatsapp: string;
+  teamName?: string;
+  role: MemberRole;
+  tier: MemberTier;
+  joinedAt: string;
+  lastLoginAt: string;
+  isLoggedIn: boolean;
+}
+
+export interface Offer {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  discountType: "percent" | "fixed";
+  discountValue: number;
+  targetMemberId: string; // "all" or specific Member.id
+  isActive: boolean;
+  createdAt: string;
 }

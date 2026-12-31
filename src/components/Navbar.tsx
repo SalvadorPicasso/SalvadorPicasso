@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { useYolkStore } from "@/components/YolkStoreProvider";
 
 const NAV_LINKS = [
@@ -15,8 +15,9 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { cartCount, setCartOpen } = useYolkStore();
+  const { cartCount, setCartOpen, currentUser, getOffersForMember } = useYolkStore();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const offersCount = currentUser ? getOffersForMember(currentUser.id).length : 0;
 
   return (
     <header className="sticky top-0 z-50 border-b border-mist bg-canvas/90 backdrop-blur-md">
@@ -74,10 +75,33 @@ export function Navbar() {
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {currentUser ? (
+            <Link
+              href="/akun"
+              className="hidden items-center gap-2 rounded-editorial border border-ink bg-surface px-3 py-2 text-xs font-bold text-ink transition-colors hover:bg-yolk-soft sm:inline-flex"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span>{currentUser.name.split(" ")[0]}</span>
+              {offersCount > 0 && (
+                <span className="rounded-full bg-yolk px-1.5 py-0.5 text-[10px] font-bold text-ink">
+                  {offersCount}
+                </span>
+              )}
+            </Link>
+          ) : (
+            <Link
+              href="/masuk"
+              className="hidden items-center gap-1.5 rounded-editorial border border-mist bg-white px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:border-ink sm:inline-flex"
+            >
+              <User className="h-3.5 w-3.5" />
+              Masuk
+            </Link>
+          )}
+
           <Link
             href="/custom"
-            className="hidden rounded-editorial bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-yolk hover:text-ink sm:inline-flex"
+            className="hidden rounded-editorial bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-yolk hover:text-ink lg:inline-flex"
           >
             Buat Custom
           </Link>
@@ -122,13 +146,24 @@ export function Navbar() {
               </Link>
             ))}
           </div>
-          <Link
-            href="/custom"
-            onClick={() => setMobileOpen(false)}
-            className="mt-4 flex w-full items-center justify-center rounded-editorial bg-ink py-3 text-sm font-semibold uppercase tracking-wider text-white"
-          >
-            Buat Custom Jersey
-          </Link>
+          <div className="mt-4 flex flex-col gap-2">
+            <Link
+              href={currentUser ? "/akun" : "/masuk"}
+              onClick={() => setMobileOpen(false)}
+              className="flex w-full items-center justify-center gap-2 rounded-editorial border border-ink py-3 text-sm font-semibold uppercase tracking-wider text-ink"
+            >
+              {currentUser
+                ? `Akun ${currentUser.name.split(" ")[0]} (${offersCount} Penawaran)`
+                : "Masuk / Daftar Member"}
+            </Link>
+            <Link
+              href="/custom"
+              onClick={() => setMobileOpen(false)}
+              className="flex w-full items-center justify-center rounded-editorial bg-ink py-3 text-sm font-semibold uppercase tracking-wider text-white"
+            >
+              Buat Custom Jersey
+            </Link>
+          </div>
         </div>
       )}
     </header>

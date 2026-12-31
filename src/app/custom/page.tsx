@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -10,6 +10,7 @@ import {
   Loader2,
   Plus,
   Ruler,
+  Tag,
   Trash2,
   Upload,
   Users,
@@ -53,7 +54,7 @@ function CustomOrderContent() {
   const baseSlug = searchParams.get("base");
   const baseProduct = PRODUCTS.find((p) => p.slug === baseSlug);
 
-  const { upsertOrderLocal, showToast } = useYolkStore();
+  const { upsertOrderLocal, currentUser, calculateOfferDiscount, showToast } = useYolkStore();
 
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -84,6 +85,16 @@ function CustomOrderContent() {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromoCode, setAppliedPromoCode] = useState("");
+  const [promoError, setPromoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    setCustomerName((prev) => prev || currentUser.name);
+    setCustomerEmail((prev) => prev || currentUser.email);
+    setCustomerWA((prev) => prev || currentUser.whatsapp);
+  }, [currentUser]);
 
   const selectedFabric = useMemo(
     () => FABRICS.find((f) => f.id === fabric) || FABRICS[0],
@@ -99,8 +110,25 @@ function CustomOrderContent() {
   const subtotal = unitPrice * totalQty;
   const discountRate = getBulkDiscountRate(totalQty);
   const discount = Math.round(subtotal * discountRate);
-  const total = subtotal - discount + selectedCourier.price;
+  const promoResult = useMemo(() => {
+    if (!appliedPromoCode) return { valid: false, discount: 0 };
+    return calculateOfferDiscount(appliedPromoCode, subtotal - discount);
+  }, [appliedPromoCode, subtotal, discount, calculateOfferDiscount]);
+  const promoDiscount = promoResult.valid ? promoResult.discount : 0;
+  const total = Math.max(0, subtotal - discount - promoDiscount + selectedCourier.price);
   const dpEstimate = Math.round(total * 0.5);
+
+  const handleApplyPromo = () => {
+    const res = calculateOfferDiscount(promoInput, subtotal - discount);
+    if (!res.valid) {
+      setPromoError(res.error || "Kode promo tidak valid.");
+      setAppliedPromoCode("");
+      return;
+    }
+    setPromoError(null);
+    setAppliedPromoCode(promoInput.trim().toUpperCase());
+    showToast("Kode promo aktif!", `Potongan ${formatIDR(res.discount)} diterapkan.`);
+  };
 
   const processFileList = (fileList: FileList | null) => {
     if (!fileList) return;
@@ -232,7 +260,9 @@ function CustomOrderContent() {
         revisionNotes: [],
       },
       subtotal,
-      discount,
+      discount: discount + promoDiscount,
+      promoCode: appliedPromoCode || undefined,
+      promoDiscount: promoDiscount || undefined,
       shippingFee: selectedCourier.price,
       revisionFee: 0,
       total,
@@ -830,11 +860,48 @@ function CustomOrderContent() {
                   <dd className="font-semibold tabular-nums">-{formatIDR(discount)}</dd>
                 </div>
               )}
+              {promoDiscount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Promo ({appliedPromoCode})</dt>
+                  <dd className="font-semibold tabular-nums">-{formatIDR(promoDiscount)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt className="text-slate">Ongkir ({selectedCourier.name})</dt>
                 <dd className="tabular-nums text-ink">{formatIDR(selectedCourier.price)}</dd>
               </div>
             </dl>
+
+            {/* Promo code input */}
+            <div className="mt-4 border-b border-mist pb-4">
+              <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
+                <Tag className="h-3 w-3" /> Kode Promo / Penawaran
+              </label>
+              <div className="mt-1.5 flex gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="YOLKWELCOME"
+                  className="flex-1 rounded-editorial border border-mist bg-canvas px-2.5 py-1.5 font-mono text-xs font-semibold uppercase text-ink focus:border-ink focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  className="rounded-editorial bg-ink px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-yolk hover:text-ink"
+                >
+                  Pakai
+                </button>
+              </div>
+              {promoError && (
+                <p className="mt-1 text-[11px] font-semibold text-red-600">{promoError}</p>
+              )}
+              {appliedPromoCode && promoResult.valid && (
+                <p className="mt-1 text-[11px] font-semibold text-emerald-700">
+                  Promo {appliedPromoCode} aktif (−{formatIDR(promoDiscount)})
+                </p>
+              )}
+            </div>
 
             <div className="mt-4 flex items-baseline justify-between">
               <span className="font-display text-base font-bold text-ink">Estimasi Total</span>
