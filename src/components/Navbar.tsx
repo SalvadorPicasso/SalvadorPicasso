@@ -46,7 +46,7 @@ export function Navbar() {
           <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-ink transition-transform duration-300 group-hover:scale-105">
             <span className="h-3.5 w-3.5 rounded-full bg-yolk transition-transform duration-300 group-hover:scale-110" />
           </span>
-          <span className="font-display text-2xl font-bold tracking-tightest text-ink">
+          <span className="font-hero text-2xl font-normal uppercase tracking-[0.04em] text-ink">
             Yolk
           </span>
         </Link>

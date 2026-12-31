@@ -22,8 +22,16 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ["'Space Grotesk'", "system-ui", "sans-serif"],
-        sans: ["'Inter'", "system-ui", "sans-serif"],
+        hero: [
+          "'Nike Futura ND'",
+          "'Futura Condensed Extra Bold'",
+          "'Anton'",
+          "'Helvetica Neue'",
+          "Arial",
+          "sans-serif",
+        ],
+        display: ["'Helvetica Neue'", "Helvetica", "'Inter'", "Arial", "sans-serif"],
+        sans: ["'Helvetica Neue'", "Helvetica", "'Inter'", "Arial", "sans-serif"],
       },
       letterSpacing: {
         editorial: "-0.03em",

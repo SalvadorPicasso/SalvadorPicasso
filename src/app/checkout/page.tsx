@@ -117,7 +117,7 @@ export default function CheckoutPage() {
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Kembali Belanja
       </Link>
-      <h1 className="mt-4 font-display text-4xl font-bold tracking-tightest text-ink">
+      <h1 className="mt-4 font-hero text-4xl font-normal uppercase leading-none tracking-[0.01em] text-ink sm:text-5xl">
         Checkout Ready Stock.
       </h1>
 

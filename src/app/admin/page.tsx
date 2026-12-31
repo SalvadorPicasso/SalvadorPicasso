@@ -156,7 +156,7 @@ export default function AdminDashboardPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate">
             Internal Operations
           </p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tightest text-ink sm:text-4xl">
+          <h1 className="mt-1 font-hero text-4xl font-normal uppercase leading-none tracking-[0.01em] text-ink sm:text-5xl">
             Yolk Studio Admin.
           </h1>
           <p className="mt-1 text-sm text-slate">

@@ -25,7 +25,7 @@ export default function LacakPage() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate">
           Pelacakan & Persetujuan Desain
         </p>
-        <h1 className="mt-2 font-display text-4xl font-bold tracking-tightest text-ink sm:text-5xl">
+        <h1 className="mt-2 font-hero text-5xl font-normal uppercase leading-none tracking-[0.01em] text-ink sm:text-6xl">
           Lacak Pesanan Yolk.
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-sm text-slate">

@@ -42,7 +42,7 @@ function KoleksiContent() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate">
             Katalog Ready Stock
           </p>
-          <h1 className="mt-2 font-display text-4xl font-bold tracking-tightest text-ink sm:text-5xl">
+          <h1 className="mt-2 font-hero text-5xl font-normal uppercase leading-none tracking-[0.01em] text-ink sm:text-6xl">
             Koleksi Yolk.
           </h1>
           <p className="mt-2 max-w-lg text-sm text-slate">

@@ -12,7 +12,7 @@ export function Footer() {
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white">
                 <span className="h-3.5 w-3.5 rounded-full bg-yolk" />
               </span>
-              <span className="font-display text-2xl font-bold tracking-tightest text-white">
+              <span className="font-hero text-2xl font-normal uppercase tracking-[0.04em] text-white">
                 Yolk
               </span>
             </div>

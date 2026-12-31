@@ -89,7 +89,7 @@ export default function HomePage() {
           </div>
 
           <div className="my-12 max-w-2xl">
-            <h1 className="font-display text-5xl font-bold leading-[0.94] tracking-tightest text-white sm:text-7xl lg:text-[84px]">
+            <h1 className="font-hero text-5xl font-normal uppercase leading-[0.94] tracking-[0.01em] text-white sm:text-7xl lg:text-[92px]">
               DIRANCANG UNTUK{" "}
               <span className="text-yolk">MENANG</span> DI SETIAP BABAK.
             </h1>
@@ -229,7 +229,7 @@ export default function HomePage() {
             <span className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-yolk">
               <Layers className="h-4 w-4" /> Custom Team Studio
             </span>
-            <h2 className="mt-4 font-display text-4xl font-bold leading-[1.02] tracking-tightest sm:text-5xl">
+            <h2 className="mt-4 font-hero text-4xl font-normal uppercase leading-[0.98] tracking-[0.01em] sm:text-5xl lg:text-[56px]">
               Punya sketsa di kertas? Kami eksekusi jadi kit juara.
             </h2>
             <p className="mt-5 text-sm leading-relaxed text-zinc-300">
@@ -360,7 +360,7 @@ export default function HomePage() {
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-ink">
               <CreditCard className="h-4 w-4" /> Harga Grosir Otomatis
             </div>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tightest text-ink sm:text-4xl">
+            <h2 className="mt-3 font-hero text-4xl font-normal uppercase leading-[0.98] tracking-[0.01em] text-ink sm:text-5xl">
               Pesan untuk satu tim, hemat hingga 18%.
             </h2>
             <p className="mt-3 text-sm text-ink/80">

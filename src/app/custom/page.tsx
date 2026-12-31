@@ -266,7 +266,7 @@ function CustomOrderContent() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate">
             Yolk Custom Studio
           </p>
-          <h1 className="mt-2 font-display text-4xl font-bold tracking-tightest text-ink sm:text-5xl">
+          <h1 className="mt-2 font-hero text-4xl font-normal uppercase leading-[0.98] tracking-[0.01em] text-ink sm:text-5xl lg:text-6xl">
             Unggah sketsa. Biarkan tim kami mengeksekusi.
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate">
