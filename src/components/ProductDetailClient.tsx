@@ -119,7 +119,7 @@ export function ProductDetailClient({
               {product.category}
             </span>
             {product.badge && (
-              <span className="rounded-editorial bg-yolk px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">
+              <span className="rounded-editorial bg-yolk px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                 {product.badge}
               </span>
             )}
@@ -201,7 +201,7 @@ export function ProductDetailClient({
             <button
               type="button"
               onClick={handleAdd}
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-editorial bg-ink px-6 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-yolk hover:text-ink"
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-editorial bg-ink px-6 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-yolk hover:text-white"
             >
               <ShoppingBag className="h-4 w-4" />
               Tambah ke Keranjang

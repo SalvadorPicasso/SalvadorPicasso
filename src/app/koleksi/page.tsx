@@ -52,7 +52,7 @@ function KoleksiContent() {
         </div>
         <Link
           href="/custom"
-          className="inline-flex w-fit items-center gap-2 rounded-editorial bg-ink px-5 py-3 text-xs font-bold uppercase tracking-widest text-white hover:bg-yolk hover:text-ink"
+          className="inline-flex w-fit items-center gap-2 rounded-editorial bg-ink px-5 py-3 text-xs font-bold uppercase tracking-widest text-white hover:bg-yolk hover:text-white"
         >
           Desain dari Nol <ArrowRight className="h-3.5 w-3.5" />
         </Link>

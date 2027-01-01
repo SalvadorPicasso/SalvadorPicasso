@@ -87,7 +87,7 @@ export function Navbar() {
             href={quickWaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 rounded-editorial bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-yolk hover:text-ink sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-editorial bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-yolk hover:text-white sm:inline-flex"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             Order WA
@@ -101,7 +101,7 @@ export function Navbar() {
           >
             <ShoppingBag className="h-4 w-4" strokeWidth={1.75} />
             {cartCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-yolk px-1 text-[10px] font-bold text-ink">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-yolk px-1 text-[10px] font-bold text-white">
                 {cartCount}
               </span>
             )}

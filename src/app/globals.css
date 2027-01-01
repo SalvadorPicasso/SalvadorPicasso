@@ -5,8 +5,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #f7f7f5;
-    color: #0a0a0a;
+    background-color: #f5f3ee;
+    color: #000000;
   }
 
   body {
@@ -16,15 +16,15 @@
   }
 
   ::selection {
-    background-color: #f5b800;
-    color: #0a0a0a;
+    background-color: #c50022;
+    color: #ffffff;
   }
 }
 
 @layer utilities {
   .editorial-grid-bg {
-    background-image: linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
     background-size: 64px 64px;
   }
 

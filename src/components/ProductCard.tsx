@@ -50,7 +50,7 @@ export function ProductCard({ product }: { product: Product }) {
             <span
               className={`rounded-editorial px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${
                 product.badge === "Best Seller" || product.badge === "Limited"
-                  ? "bg-yolk text-ink"
+                  ? "bg-yolk text-white"
                   : "bg-ink text-white"
               }`}
             >

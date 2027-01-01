@@ -30,7 +30,7 @@ export function Footer() {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 rounded-editorial bg-yolk px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-yolk-bright"
+              className="mt-5 inline-flex items-center gap-2 rounded-editorial bg-yolk px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-yolk-bright"
             >
               <MessageCircle className="h-4 w-4" />
               WhatsApp: {SITE.whatsappDisplay}

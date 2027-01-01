@@ -28,7 +28,7 @@ export const SIZE_LIST: JerseySize[] = ["S", "M", "L", "XL", "XXL", "3XL"];
 export const COLOR_SWATCHES = [
   { name: "Obsidian Black", hex: "#0A0A0A" },
   { name: "Chalk White", hex: "#F4F3EE" },
-  { name: "Fang Amber", hex: "#F5B800" },
+  { name: "Strong Red", hex: "#C50022" },
   { name: "Slate Graphite", hex: "#3B3E42" },
   { name: "Crimson Red", hex: "#B91C1C" },
   { name: "Deep Navy", hex: "#14213D" },

@@ -103,7 +103,7 @@ export default function HomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/koleksi"
-                className="inline-flex items-center gap-2 rounded-editorial bg-yolk px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-ink transition-all hover:bg-yolk-bright sm:px-7 sm:py-4"
+                className="inline-flex items-center gap-2 rounded-editorial bg-yolk px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-yolk-bright sm:px-7 sm:py-4"
               >
                 Lihat Koleksi
                 <ArrowRight className="h-4 w-4" />
@@ -180,7 +180,7 @@ export default function HomePage() {
                   </h3>
                   <p className="mt-0.5 text-xs text-zinc-200">{col.subtitle}</p>
                 </div>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-yolk">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-yolk group-hover:text-white">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
@@ -242,7 +242,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/custom"
-                className="inline-flex items-center gap-2 rounded-editorial bg-yolk px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-ink hover:bg-yolk-bright"
+                className="inline-flex items-center gap-2 rounded-editorial bg-yolk px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white hover:bg-yolk-bright"
               >
                 Isi Form Custom
                 <ArrowRight className="h-4 w-4" />
@@ -350,16 +350,16 @@ export default function HomePage() {
       <section className="bg-yolk">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div className="max-w-xl">
-            <h2 className="font-hero text-4xl font-normal uppercase leading-[0.98] tracking-[0.01em] text-ink sm:text-5xl">
+            <h2 className="font-hero text-4xl font-normal uppercase leading-[0.98] tracking-[0.01em] text-white sm:text-5xl">
               Pesan untuk satu tim, hemat hingga 18%.
             </h2>
-            <p className="mt-2 text-sm text-ink/80">
+            <p className="mt-2 text-sm text-white/85">
               10–14 pcs diskon 8% · 15–29 pcs diskon 12% · 30+ pcs diskon 18%.
             </p>
           </div>
           <Link
             href="/custom"
-            className="inline-flex shrink-0 items-center gap-2 rounded-editorial bg-ink px-7 py-4 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-zinc-800"
+            className="inline-flex shrink-0 items-center gap-2 rounded-editorial bg-ink px-7 py-4 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-zinc-900"
           >
             Hitung Estimasi Tim
             <ArrowRight className="h-4 w-4" />

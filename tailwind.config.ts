@@ -9,16 +9,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F7F7F5",
+        canvas: "#F5F3EE",
         surface: "#FFFFFF",
-        ink: "#0A0A0A",
-        slate: "#5C5C59",
-        mist: "#EAEAE6",
+        ink: "#000000",
+        slate: "#52524E",
+        mist: "#E2DFD9",
         yolk: {
-          DEFAULT: "#F5B800",
-          bright: "#FFC81A",
-          deep: "#D49B00",
-          soft: "#FFF5D1",
+          DEFAULT: "#C50022",
+          bright: "#E01334",
+          deep: "#96001A",
+          soft: "#FCEBED",
         },
       },
       fontFamily: {
