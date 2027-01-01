@@ -3,37 +3,42 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShoppingBag, User, X } from "lucide-react";
+import { Menu, MessageCircle, ShoppingBag, X } from "lucide-react";
 import { useYolkStore } from "@/components/YolkStoreProvider";
+import { SITE, buildWhatsAppUrl } from "@/lib/site";
 
 const NAV_LINKS = [
+  { href: "/", label: "Beranda" },
   { href: "/koleksi", label: "Koleksi" },
-  { href: "/custom", label: "Custom Jersey" },
-  { href: "/lacak", label: "Lacak Pesanan" },
-  { href: "/admin", label: "Studio Admin" },
+  { href: "/custom", label: "Custom" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
-  const { cartCount, setCartOpen, currentUser, getOffersForMember } = useYolkStore();
+  const { cartCount, setCartOpen } = useYolkStore();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const offersCount = currentUser ? getOffersForMember(currentUser.id).length : 0;
+
+  const quickWaUrl = buildWhatsAppUrl(
+    `Halo ${SITE.name}, saya mau tanya info pemesanan jersey.`
+  );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-mist bg-canvas/90 backdrop-blur-md">
-      {/* Thin editorial ticker bar */}
+    <header className="sticky top-0 z-50 border-b border-mist bg-canvas/95 backdrop-blur-md">
+      {/* Thin promo bar */}
       <div className="bg-ink text-[11px] font-medium tracking-wide text-zinc-200">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-yolk" />
-            <span>Diskon Grosir Tim hingga 18% · Dukung DP 50% & QRIS Otomatis</span>
+            <span>Diskon Grosir Tim hingga 18% · Pesan Langsung via WhatsApp</span>
           </div>
-          <Link
-            href="/custom"
+          <a
+            href={quickWaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden text-yolk underline-offset-4 hover:underline sm:inline"
           >
-            Unggah Sketsa Desain →
-          </Link>
+            Chat WA →
+          </a>
         </div>
       </div>
 
@@ -42,21 +47,23 @@ export function Navbar() {
         <Link
           href="/"
           className="group flex items-center gap-2.5 focus:outline-none"
-          aria-label="Yolk Beranda"
+          aria-label={`${SITE.name} Beranda`}
         >
-          <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-ink transition-transform duration-300 group-hover:scale-105">
-            <span className="h-3.5 w-3.5 rounded-full bg-yolk transition-transform duration-300 group-hover:scale-110" />
+          <span className="relative flex h-7 w-7 items-center justify-center bg-ink transition-transform duration-300 group-hover:scale-105">
+            <span className="font-hero text-base leading-none text-yolk">F</span>
           </span>
-          <span className="font-hero text-2xl font-normal uppercase tracking-[0.04em] text-ink">
-            Yolk
+          <span className="font-hero text-2xl font-normal uppercase tracking-[0.06em] text-ink">
+            {SITE.name}
           </span>
         </Link>
 
-        {/* Desktop Links */}
+        {/* Desktop Links — 3 core menus */}
         <div className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => {
             const active =
-              pathname === link.href || pathname.startsWith(`${link.href}/`);
+              link.href === "/"
+                ? pathname === "/"
+                : pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
@@ -76,35 +83,15 @@ export function Navbar() {
 
         {/* Actions */}
         <div className="flex items-center gap-2.5">
-          {currentUser ? (
-            <Link
-              href="/akun"
-              className="hidden items-center gap-2 rounded-editorial border border-ink bg-surface px-3 py-2 text-xs font-bold text-ink transition-colors hover:bg-yolk-soft sm:inline-flex"
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>{currentUser.name.split(" ")[0]}</span>
-              {offersCount > 0 && (
-                <span className="rounded-full bg-yolk px-1.5 py-0.5 text-[10px] font-bold text-ink">
-                  {offersCount}
-                </span>
-              )}
-            </Link>
-          ) : (
-            <Link
-              href="/masuk"
-              className="hidden items-center gap-1.5 rounded-editorial border border-mist bg-white px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:border-ink sm:inline-flex"
-            >
-              <User className="h-3.5 w-3.5" />
-              Masuk
-            </Link>
-          )}
-
-          <Link
-            href="/custom"
-            className="hidden rounded-editorial bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-yolk hover:text-ink lg:inline-flex"
+          <a
+            href={quickWaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden items-center gap-1.5 rounded-editorial bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-yolk hover:text-ink sm:inline-flex"
           >
-            Buat Custom
-          </Link>
+            <MessageCircle className="h-3.5 w-3.5" />
+            Order WA
+          </a>
 
           <button
             type="button"
@@ -146,23 +133,17 @@ export function Navbar() {
               </Link>
             ))}
           </div>
-          <div className="mt-4 flex flex-col gap-2">
-            <Link
-              href={currentUser ? "/akun" : "/masuk"}
+          <div className="mt-4">
+            <a
+              href={quickWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-editorial border border-ink py-3 text-sm font-semibold uppercase tracking-wider text-ink"
+              className="flex w-full items-center justify-center gap-2 rounded-editorial bg-ink py-3 text-sm font-semibold uppercase tracking-wider text-white"
             >
-              {currentUser
-                ? `Akun ${currentUser.name.split(" ")[0]} (${offersCount} Penawaran)`
-                : "Masuk / Daftar Member"}
-            </Link>
-            <Link
-              href="/custom"
-              onClick={() => setMobileOpen(false)}
-              className="flex w-full items-center justify-center rounded-editorial bg-ink py-3 text-sm font-semibold uppercase tracking-wider text-white"
-            >
-              Buat Custom Jersey
-            </Link>
+              <MessageCircle className="h-4 w-4" />
+              Chat WhatsApp
+            </a>
           </div>
         </div>
       )}

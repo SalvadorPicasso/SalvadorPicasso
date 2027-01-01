@@ -40,7 +40,7 @@ export function SizeGuideModal({
         </div>
 
         <p className="mt-4 text-sm text-slate">
-          Siluet Yolk menggunakan <span className="font-semibold text-ink">Athletic Regular Fit</span>.
+          Siluet FANG menggunakan <span className="font-semibold text-ink">Athletic Regular Fit</span>.
           Jika suka potongan lebih longgar (<em>oversized</em> untuk gaya kasual/esport), naikkan 1 ukuran.
         </p>
 

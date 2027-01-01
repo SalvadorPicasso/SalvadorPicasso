@@ -3,12 +3,12 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SlideOverCart } from "@/components/SlideOverCart";
 import { YolkStoreProvider } from "@/components/YolkStoreProvider";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Yolk — Premium Custom Jersey & Sportswear Studio",
-  description:
-    "Platform e-commerce jersey custom & ready stock berestetika editorial. Unggah sketsa desain langsung di web, review mockup, dan bayar otomatis via QRIS atau Virtual Account.",
+  title: `${SITE.name} — Custom Jersey & Sportswear`,
+  description: SITE.description,
 };
 
 export default function RootLayout({

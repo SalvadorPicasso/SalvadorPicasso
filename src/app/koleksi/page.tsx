@@ -43,7 +43,7 @@ function KoleksiContent() {
             Katalog Ready Stock
           </p>
           <h1 className="mt-2 font-hero text-5xl font-normal uppercase leading-none tracking-[0.01em] text-ink sm:text-6xl">
-            Koleksi Yolk.
+            Koleksi FANG.
           </h1>
           <p className="mt-2 max-w-lg text-sm text-slate">
             Pilih siluet siap kirim atau gunakan salah satu model sebagai dasar desain custom

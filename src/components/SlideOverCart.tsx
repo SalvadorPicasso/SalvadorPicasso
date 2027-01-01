@@ -2,9 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useYolkStore } from "@/components/YolkStoreProvider";
 import { formatIDR, getBulkDiscountRate } from "@/lib/format";
+import { SITE, buildWhatsAppUrl } from "@/lib/site";
 
 export function SlideOverCart() {
   const {
@@ -17,6 +18,7 @@ export function SlideOverCart() {
     setCartOpen,
     updateCartQty,
     removeFromCart,
+    clearCart,
   } = useYolkStore();
 
   if (!isCartOpen) return null;
@@ -24,6 +26,26 @@ export function SlideOverCart() {
   const currentRate = getBulkDiscountRate(cartCount);
   const nextThreshold = cartCount < 10 ? 10 : cartCount < 15 ? 15 : cartCount < 30 ? 30 : null;
   const remainingForTier = nextThreshold ? nextThreshold - cartCount : 0;
+
+  const buildOrderMessage = () => {
+    const lines = [
+      `Halo ${SITE.name}, saya ingin memesan jersey berikut:`,
+      "",
+      ...cart.map(
+        (item, i) =>
+          `${i + 1}. ${item.name} (${item.category})\n   Ukuran: ${item.size} | Bahan: ${item.fabric} | Qty: ${item.quantity} pcs\n   Subtotal: ${formatIDR(item.unitPrice * item.quantity)}`
+      ),
+      "",
+      `Subtotal: ${formatIDR(cartSubtotal)}`,
+      ...(cartDiscount > 0
+        ? [`Diskon Grosir (${Math.round(currentRate * 100)}%): -${formatIDR(cartDiscount)}`]
+        : []),
+      `Estimasi Total: ${formatIDR(cartTotal)} (belum termasuk ongkir)`,
+      "",
+      "Mohon info ketersediaan stok & total beserta ongkirnya. Terima kasih!",
+    ];
+    return lines.join("\n");
+  };
 
   return (
     <div className="fixed inset-0 z-[90] flex justify-end">
@@ -44,14 +66,25 @@ export function SlideOverCart() {
               Keranjang ({cartCount})
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setCartOpen(false)}
-            className="flex h-8 w-8 items-center justify-center rounded-editorial text-slate transition-colors hover:bg-mist hover:text-ink"
-            aria-label="Tutup panel"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {cart.length > 0 && (
+              <button
+                type="button"
+                onClick={clearCart}
+                className="text-xs font-medium text-slate underline-offset-4 hover:text-red-600 hover:underline"
+              >
+                Kosongkan
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCartOpen(false)}
+              className="flex h-8 w-8 items-center justify-center rounded-editorial text-slate transition-colors hover:bg-mist hover:text-ink"
+              aria-label="Tutup panel"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Wholesale tier progress nudge */}
@@ -60,7 +93,7 @@ export function SlideOverCart() {
             {nextThreshold ? (
               <p>
                 Tambah <span className="font-bold">{remainingForTier} pcs</span> lagi untuk
-                membuka diskon grosir tim{" "}
+                diskon grosir tim{" "}
                 <span className="font-bold">
                   {nextThreshold === 10 ? "8%" : nextThreshold === 15 ? "12%" : "18%"}
                 </span>
@@ -68,7 +101,7 @@ export function SlideOverCart() {
               </p>
             ) : (
               <p className="font-semibold">
-                Diskon grosir maksimal 18% aktif untuk pesanan tim kamu.
+                Diskon grosir maksimal 18% aktif untuk pesanan ini.
               </p>
             )}
           </div>
@@ -85,7 +118,7 @@ export function SlideOverCart() {
                 Keranjang masih kosong
               </p>
               <p className="mt-1 max-w-xs text-sm text-slate">
-                Pilih koleksi ready stock atau kirim sketsa jersey custom kamu langsung ke desainer Yolk.
+                Pilih jersey ready stock dari koleksi atau isi form custom untuk tim kamu.
               </p>
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                 <Link
@@ -100,7 +133,7 @@ export function SlideOverCart() {
                   onClick={() => setCartOpen(false)}
                   className="inline-flex items-center justify-center rounded-editorial border border-ink px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white"
                 >
-                  Buat Custom
+                  Pesan Custom
                 </Link>
               </div>
             </div>
@@ -171,7 +204,7 @@ export function SlideOverCart() {
           )}
         </div>
 
-        {/* Summary Footer */}
+        {/* Summary Footer — Direct WhatsApp Checkout */}
         {cart.length > 0 && (
           <div className="border-t border-mist bg-canvas px-6 py-5">
             <div className="space-y-2 text-sm">
@@ -191,16 +224,17 @@ export function SlideOverCart() {
               </div>
             </div>
             <p className="mt-1 text-[11px] text-slate">
-              Ongkir dihitung di halaman checkout (JNE, J&T, SiCepat).
+              Detail pesanan akan otomatis disiapkan ke WhatsApp {SITE.name}.
             </p>
-            <Link
-              href="/checkout"
-              onClick={() => setCartOpen(false)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-editorial bg-ink py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-yolk hover:text-ink"
+            <a
+              href={buildWhatsAppUrl(buildOrderMessage())}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-editorial bg-emerald-600 py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-emerald-700"
             >
-              Lanjut ke Checkout
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+              <MessageCircle className="h-4 w-4" />
+              Pesan via WhatsApp
+            </a>
           </div>
         )}
       </aside>

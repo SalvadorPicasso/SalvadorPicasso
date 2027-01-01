@@ -1,116 +1,82 @@
 import React from "react";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
+import { SITE, buildWhatsAppUrl } from "@/lib/site";
 
 export function Footer() {
+  const waUrl = buildWhatsAppUrl(
+    `Halo ${SITE.name}, saya tertarik untuk pesan jersey.`
+  );
+
   return (
     <footer className="border-t border-zinc-800 bg-ink text-zinc-300">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white">
-                <span className="h-3.5 w-3.5 rounded-full bg-yolk" />
+              <span className="flex h-7 w-7 items-center justify-center bg-white">
+                <span className="font-hero text-base leading-none text-ink">F</span>
               </span>
-              <span className="font-hero text-2xl font-normal uppercase tracking-[0.04em] text-white">
-                Yolk
+              <span className="font-hero text-2xl font-normal uppercase tracking-[0.06em] text-white">
+                {SITE.name}
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
-              Studio custom jersey & perlengkapan olahraga editorial dari Indonesia.
-              Dari sketsa kasar di kertas hingga produksi sublimasi HD untuk tim, komunitas,
-              dan pemain satuan.
+              {SITE.tagline} Proses cepat, ringan, dan langsung terhubung ke WhatsApp admin
+              tanpa ribet.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {["QRIS", "BCA VA", "Mandiri VA", "BNI VA", "BRI VA"].map((pay) => (
-                <span
-                  key={pay}
-                  className="rounded-editorial border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-300"
-                >
-                  {pay}
-                </span>
-              ))}
-            </div>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center gap-2 rounded-editorial bg-yolk px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:bg-yolk-bright"
+            >
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp: {SITE.whatsappDisplay}
+            </a>
           </div>
 
           {/* Nav Columns */}
-          <div className="md:col-span-2">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-white">
-              Belanja
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li>
-                <Link href="/koleksi" className="hover:text-yolk">
-                  Semua Koleksi
-                </Link>
-              </li>
-              <li>
-                <Link href="/koleksi?kategori=Futsal" className="hover:text-yolk">
-                  Futsal
-                </Link>
-              </li>
-              <li>
-                <Link href="/koleksi?kategori=Sepak+Bola" className="hover:text-yolk">
-                  Sepak Bola
-                </Link>
-              </li>
-              <li>
-                <Link href="/koleksi?kategori=Basket" className="hover:text-yolk">
-                  Basket
-                </Link>
-              </li>
-              <li>
-                <Link href="/koleksi?kategori=Esport" className="hover:text-yolk">
-                  Esport
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-2">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-white">
-              Layanan
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li>
-                <Link href="/custom" className="hover:text-yolk">
-                  Custom Jersey
-                </Link>
-              </li>
-              <li>
-                <Link href="/lacak" className="hover:text-yolk">
-                  Lacak Pesanan
-                </Link>
-              </li>
-              <li>
-                <Link href="/pesanan?id=YLK-2026-002" className="hover:text-yolk">
-                  Demo Review Desain
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="hover:text-yolk">
-                  Studio Admin
-                </Link>
-              </li>
-            </ul>
-          </div>
-
           <div className="md:col-span-3">
             <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-white">
-              Ketentuan Custom
+              Menu
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li>
+                <Link href="/" className="hover:text-yolk">
+                  Beranda
+                </Link>
+              </li>
+              <li>
+                <Link href="/koleksi" className="hover:text-yolk">
+                  Koleksi Jersey
+                </Link>
+              </li>
+              <li>
+                <Link href="/custom" className="hover:text-yolk">
+                  Pesan Custom Tim
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-4">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-white">
+              Info Pemesanan
             </h3>
             <ul className="mt-4 space-y-2 text-sm text-zinc-400">
-              <li>• DP 50% saat desain disetujui atau Lunas 100%</li>
-              <li>• Gratis hingga 2× revisi mockup desain</li>
-              <li>• Estimasi produksi tim: 7–10 hari kerja</li>
-              <li>• Pengiriman seluruh Indonesia (JNE, J&T, SiCepat)</li>
+              <li>• Ready stock kirim 1–2 hari kerja</li>
+              <li>• Custom tim estimasi 7–10 hari kerja</li>
+              <li>• Diskon otomatis mulai 10 pcs (8%–18%)</li>
+              <li>• Pengiriman ke seluruh Indonesia</li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-zinc-800 pt-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Yolk Sportswear Studio. Hak cipta dilindungi.</p>
-          <p>Dirancang dengan estetika editorial · MVP Web Store</p>
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-zinc-800 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} {SITE.fullName}. Hak cipta dilindungi.</p>
+          <p>Simple · Fast · Ready to Play</p>
         </div>
       </div>
     </footer>

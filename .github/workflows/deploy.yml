@@ -1,4 +1,4 @@
-name: Deploy Yolk to GitHub Pages
+name: Deploy FANG to GitHub Pages
 
 on:
   push:
